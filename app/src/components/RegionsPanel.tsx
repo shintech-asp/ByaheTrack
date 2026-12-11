@@ -12,19 +12,41 @@ export default function RegionsPanel() {
   const [cities, setCities] = useState('')
   const [pick, setPick] = useState<Record<string, string>>({})
   const [confirmId, setConfirmId] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
   if (data.error) return <ErrorState onRetry={data.reload} />
   if (!data.data) return <Loading />
   const { regions, moderators, outside } = data.data
 
+  async function act(fn: () => Promise<void>) {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await fn()
+    } catch {
+      setError(t('modActionFailed'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function add(e: FormEvent) {
     e.preventDefault()
-    await api.addRegion(
-      name,
-      cities.split(',').map((c) => c.trim()),
-    )
-    setName('')
-    setCities('')
+    await act(async () => {
+      const res = await api.addRegion(
+        name,
+        cities.split(',').map((c) => c.trim()),
+      )
+      if (res.ok) {
+        setName('')
+        setCities('')
+      } else
+        setError(
+          res.error === 'empty' ? t('regionErrEmpty') : res.error === 'dup' ? t('regionErrDup') : t('regionErrTown', { towns: (res.towns ?? []).join(', ') }),
+        )
+    })
   }
 
   return (
@@ -34,7 +56,7 @@ export default function RegionsPanel() {
         <div className="region-grid">
           {regions.map((r) => {
             const free = moderators.filter((m) => !r.moderatorIds.includes(m.id))
-            const sel = pick[r.id] ?? free[0]?.id ?? ''
+            const sel = free.some((m) => m.id === pick[r.id]) ? pick[r.id] : (free[0]?.id ?? '')
             return (
               <Card key={r.id} className="region-card">
                 <div className="row between wrap">
@@ -42,11 +64,12 @@ export default function RegionsPanel() {
                   <button
                     type="button"
                     className={`btn small${confirmId === r.id ? ' danger' : ''}`}
-                    aria-label={`${t('regionRemove')}: ${r.name}`}
+                    aria-label={confirmId === r.id ? t('regionConfirmAria', { name: r.name }) : `${t('regionRemove')}: ${r.name}`}
+                    disabled={busy}
                     onClick={() => {
                       if (confirmId === r.id) {
                         setConfirmId(null)
-                        api.removeRegion(r.id)
+                        act(() => api.removeRegion(r.id))
                       } else setConfirmId(r.id)
                     }}
                     onBlur={() => setConfirmId((c) => (c === r.id ? null : c))}
@@ -92,6 +115,7 @@ export default function RegionsPanel() {
                     ))}
                   </ul>
                 )}
+                {free.length === 0 && <small className="muted">{t('regionAllAssigned')}</small>}
                 {free.length > 0 && (
                   <div className="row">
                     <label className="field grow">
@@ -104,7 +128,7 @@ export default function RegionsPanel() {
                         ))}
                       </select>
                     </label>
-                    <button type="button" className="btn small primary" onClick={() => api.assignModerator(r.id, sel)}>
+                    <button type="button" className="btn small primary" disabled={busy || !sel} onClick={() => act(() => api.assignModerator(r.id, sel))}>
                       {t('regionAssignBtn')}
                     </button>
                   </div>
@@ -125,7 +149,14 @@ export default function RegionsPanel() {
             <span>{t('regionCities')}</span>
             <input value={cities} onChange={(e) => setCities(e.target.value)} required />
           </label>
-          <button className="btn primary">{t('add')}</button>
+          {error && (
+            <p className="warn" role="alert">
+              {error}
+            </p>
+          )}
+          <button className="btn primary" disabled={busy}>
+            {t('add')}
+          </button>
         </form>
       </Card>
     </div>

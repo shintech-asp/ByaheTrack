@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import * as api from '../api'
 import { useAsync } from '../api/useAsync'
 import Icon, { type IconName } from '../components/Icon'
@@ -198,7 +198,11 @@ export default function Moderator() {
   const [tab, setTab] = useState<Tab>('queue')
   const [regionId, setRegionId] = useState('')
   const regionOpts = useAsync(() => api.listRegionOptions(), [])
-  const queue = useAsync(() => api.getModerationQueue(regionId || undefined), [regionId])
+  const scoped = tab === 'queue' || tab === 'flags' ? regionId : ''
+  const queue = useAsync(() => api.getModerationQueue(scoped || undefined), [scoped])
+  useEffect(() => {
+    if (regionId && regionOpts.data && !regionOpts.data.some((r) => r.id === regionId)) setRegionId('')
+  }, [regionOpts.data, regionId])
   const routes = useAsync(() => api.listRoutes(), [])
   const [routeId, setRouteId] = useState('')
   const [busy, setBusy] = useState(false)
@@ -219,6 +223,7 @@ export default function Moderator() {
   if (queue.error) return <ErrorState onRetry={queue.reload} />
   if (!queue.data || !routes.data) return <Loading />
   const q = queue.data
+  const regionName = scoped ? regionOpts.data?.find((r) => r.id === scoped)?.name : undefined
   const published = routes.data
   const act = async (fn: () => Promise<void>) => {
     if (busy) return
@@ -263,6 +268,18 @@ export default function Moderator() {
         ))}
       </div>
 
+      {failed && (
+        <p className="warn" role="alert">
+          {t('modActionFailed')}
+        </p>
+      )}
+      <div className="seg" role="group" aria-label={t('moderatorTitle')}>
+        {tabs.map((x) => (
+          <button key={x.id} type="button" className={tab === x.id ? 'on' : ''} aria-pressed={tab === x.id} onClick={() => setTab(x.id)}>
+            {x.label}
+          </button>
+        ))}
+      </div>
       {(tab === 'queue' || tab === 'flags') && regionOpts.data && (
         <label className="field region-filter">
           <span>{t('regionFilter')}</span>
@@ -276,25 +293,13 @@ export default function Moderator() {
           </select>
         </label>
       )}
-      {failed && (
-        <p className="warn" role="alert">
-          {t('modActionFailed')}
-        </p>
-      )}
-      <div className="seg" role="group" aria-label={t('moderatorTitle')}>
-        {tabs.map((x) => (
-          <button key={x.id} type="button" className={tab === x.id ? 'on' : ''} aria-pressed={tab === x.id} onClick={() => setTab(x.id)}>
-            {x.label}
-          </button>
-        ))}
-      </div>
 
       {tab === 'queue' && (
         <>
           <h2>{t('modRoutesHead')}</h2>
           {q.routes.length === 0 && (
             <Card>
-              <EmptyState>{t('modNothing')}</EmptyState>
+              <EmptyState>{regionName ? t('modNothingRegion', { region: regionName }) : t('modNothing')}</EmptyState>
             </Card>
           )}
           <div className="route-grid">
@@ -306,7 +311,7 @@ export default function Moderator() {
           <h2 id="mod-orgs">{t('modOrgsHead')}</h2>
           {q.operators.length === 0 && (
             <Card>
-              <EmptyState>{t('modNothing')}</EmptyState>
+              <EmptyState>{regionName ? t('modNothingRegion', { region: regionName }) : t('modNothing')}</EmptyState>
             </Card>
           )}
           <div className="route-grid">
