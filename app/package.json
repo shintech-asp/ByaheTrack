@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "build:site": "npm run build && rm -rf ../website/app && mkdir -p ../website/app && cp -R dist/. ../website/app/",
+    "build:vercel": "npm run build && rm -rf site && cp -R ../website site && rm -rf site/app && mkdir -p site/app && cp -R dist/. site/app/",
     "android:sync": "npm run build && cap sync android",
     "android:run": "npm run build && cap sync android && cap run android"
   },
