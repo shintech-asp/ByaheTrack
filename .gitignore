@@ -1,4 +1,3 @@
 .DS_Store
 # Built copies embed the Mapbox token at build time: never commit them.
 website/app/
-website/download/
