@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<script>document.documentElement.classList.add("js")</script>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BiyaheTrack – Know your ride before it arrives</title>
+  <meta name="description" content="BiyaheTrack is a crowdsourced public transport guide for the Philippines. See jeepneys, UV Express, buses and tricycles live on the map, check seats, compare rider ratings and suggest new routes." />
+  <meta name="theme-color" content="#052e22" />
+  <link rel="icon" type="image/svg+xml" href="app/icon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" id="top">
+    <div class="wrap nav-in">
+      <a class="brand" href="#top" aria-label="BiyaheTrack home">
+        <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 20l7.5-4 7.5 4z"/></svg></span>
+        BiyaheTrack
+      </a>
+      <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu">☰</button>
+      <nav id="menu" class="menu" aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#screens">Screenshots</a>
+        <a href="#suggest">Suggest a route</a>
+        <a href="#faq">FAQ</a>
+        <a class="btn small" href="#download">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="blob b1" aria-hidden="true"></div>
+      <div class="blob b2" aria-hidden="true"></div>
+      <div class="wrap hero-in">
+        <div class="hero-copy reveal">
+          <span class="pill">🧪 Prototype · sample data</span> <span class="pill">📍 Pilot planned: Dasmariñas, Cavite</span>
+          <h1>Know your ride <span class="grad">before it arrives.</span></h1>
+          <p class="lead">See jeepneys, UV Express, buses and tricycles move on the map (demo vehicles for now), check for seats, and pick the ride commuters like best.</p>
+          <div class="cta">
+            <a class="btn primary big" id="dl-hero" href="download/BiyaheTrack-demo.apk" download>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 15.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2m9 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2M17.6 9.5l1.7-3a.35.35 0 0 0-.6-.35l-1.7 3A10.4 10.4 0 0 0 12 8.1c-1.6 0-3.1.4-4.4 1l-1.7-3a.35.35 0 0 0-.6.35l1.7 3A9.1 9.1 0 0 0 2.9 17h18.2a9.1 9.1 0 0 0-3.5-7.5"/></svg>
+              Download for Android
+            </a>
+            <a class="btn ghost big" href="app/">Open web app</a>
+          </div>
+          <p class="fine">Android APK · about 5 MB · iPhone version coming soon</p>
+        </div>
+
+        <div class="hero-phones reveal" aria-hidden="true">
+          <div class="phone p-left"><img src="img/7-pins.jpg" width="640" height="1333" alt="" loading="eager" /></div>
+          <div class="phone p-main"><img src="img/1-map.jpg" width="640" height="1333" alt="" loading="eager" /></div>
+          <div class="phone p-right"><img src="img/2-trip.jpg" width="640" height="1333" alt="" loading="eager" /></div>
+          <div class="float-chip c1"><span class="dot"></span> DT-B2 · Seats available</div>
+          <div class="float-chip c2">👍 Rider ratings</div>
+          <div class="float-chip c3">🚦 Red light · 12 s</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRUST STRIP -->
+    <section class="strip" aria-label="Highlights">
+      <div class="wrap strip-in">
+        <div><b>4</b><span>vehicle types</span></div>
+        <div><b>Live-style</b><span>map &amp; traffic demo</span></div>
+        <div><b>EN / FIL</b><span>two languages</span></div>
+        <div><b>Reviews</b><span>ratings &amp; comments</span></div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="section">
+      <div class="wrap">
+        <div class="head reveal">
+          <span class="eyebrow">Features</span>
+          <h2>Everything you need for the daily commute</h2>
+          <p>Built for the way Filipinos actually travel: many small rides, no timetables, lots of guessing. BiyaheTrack takes the guessing out.</p>
+        </div>
+        <div class="grid">
+          <article class="card reveal"><span class="ico">📍</span><h3>Live on the map</h3><p>Vehicles appear on the map as they move, with a ring in the route colour and a dot for how full they are. Demo vehicles today, real ones in the pilot.</p></article>
+          <article class="card reveal"><span class="ico">🔀</span><h3>Trips with transfers</h3><p>Pick any two places. If no single ride goes there, we chain rides together and show each leg and fare.</p></article>
+          <article class="card reveal"><span class="ico">💺</span><h3>Seats at a glance</h3><p>Green, amber or red tells you if a ride has seats, is filling up, or is full. Drivers and riders will keep it fresh.</p></article>
+          <article class="card reveal"><span class="ico">🚦</span><h3>Traffic and road signs</h3><p>Live traffic colours the roads, and vehicles stop at red lights, crossings and school zones, just like the real road.</p></article>
+          <article class="card reveal"><span class="ico">⭐</span><h3>Ratings that help</h3><p>See 👍 and 👎 on every route, read what riders say, and sort by best rated to find the ride people trust.</p></article>
+          <article class="card reveal"><span class="ico">🗺️</span><h3>Riders add routes</h3><p>Know a route we're missing? Draw it on the map. A moderator checks it, then everyone can ride it.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW -->
+    <section id="how" class="section alt">
+      <div class="wrap">
+        <div class="head reveal">
+          <span class="eyebrow">How to use it</span>
+          <h2>From "where do I go?" to "my ride is here" in four taps</h2>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-copy">
+            <span class="num">1</span>
+            <h3>Say where you're going</h3>
+            <p>Open the app and type your destination. You'll see a <b>You</b> pin and a 🏁 target pin, and the map shows only the stretch of road you'd ride, with only the vehicles heading your way.</p>
+          </div>
+          <div class="phone"><img src="img/7-pins.jpg" width="640" height="1333" alt="Map showing your position, the destination flag and the route between them" loading="lazy" /></div>
+        </div>
+
+        <div class="step flip reveal">
+          <div class="step-copy">
+            <span class="num">2</span>
+            <h3>Compare your ride options</h3>
+            <p>Tap <b>Find rides</b>. Each option shows the fare, travel time and how many riders liked it. A rotating comment shows what riders say (sample comments for now). Sort by <b>Fastest</b> or <b>Best rated</b>.</p>
+          </div>
+          <div class="phone"><img src="img/2-trip.jpg" width="640" height="1333" alt="Ride options with fares, ratings and rider comments" loading="lazy" /></div>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-copy">
+            <span class="num">3</span>
+            <h3>Watch it arrive</h3>
+            <p>Tap any vehicle to light up its route, see how full it is, whether it's waiting at a red light, and how much the fare is. No more standing at the roadside guessing.</p>
+          </div>
+          <div class="phone"><img src="img/5-vehicle.jpg" width="640" height="1333" alt="A selected bus with its route highlighted and seat status" loading="lazy" /></div>
+        </div>
+
+        <div class="step flip reveal">
+          <div class="step-copy">
+            <span class="num">4</span>
+            <h3>Tell others how it went</h3>
+            <p>Give the route a 👍 or 👎 and leave a short comment. Your review helps the next commuter choose well, and helps good drivers get noticed.</p>
+          </div>
+          <div class="phone"><img src="img/4-reviews.jpg" width="640" height="1333" alt="Route reviews with like percentage and rider comments" loading="lazy" /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREENSHOTS -->
+    <section id="screens" class="section">
+      <div class="wrap">
+        <div class="head reveal">
+          <span class="eyebrow">Screenshots</span>
+          <h2>See it in action</h2>
+          <p>Swipe through the app. These are real screens from the Android build.</p>
+        </div>
+      </div>
+      <div class="rail" role="region" tabindex="0" aria-label="App screenshots, scroll sideways">
+        <figure><div class="phone"><img src="img/1-map.jpg" width="640" height="1333" alt="Live map with vehicles" loading="lazy" /></div><figcaption>Live map</figcaption></figure>
+        <figure><div class="phone"><img src="img/7-pins.jpg" width="640" height="1333" alt="Trip with traffic lights" loading="lazy" /></div><figcaption>Your trip, signs and lights</figcaption></figure>
+        <figure><div class="phone"><img src="img/2-trip.jpg" width="640" height="1333" alt="Ride options" loading="lazy" /></div><figcaption>Ride options</figcaption></figure>
+        <figure><div class="phone"><img src="img/5-vehicle.jpg" width="640" height="1333" alt="Vehicle details" loading="lazy" /></div><figcaption>Vehicle details</figcaption></figure>
+        <figure><div class="phone"><img src="img/4-reviews.jpg" width="640" height="1333" alt="Reviews" loading="lazy" /></div><figcaption>Rider reviews</figcaption></figure>
+        <figure><div class="phone"><img src="img/6-builder.jpg" width="640" height="1333" alt="Route builder" loading="lazy" /></div><figcaption>Route builder</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- SUGGEST -->
+    <section id="suggest" class="section dark">
+      <div class="wrap two">
+        <div class="reveal">
+          <span class="eyebrow light">Crowdsourced</span>
+          <h2>Know a route we don't? Suggest it.</h2>
+          <p class="lead">BiyaheTrack grows because commuters add what they know. Draw the route right on the map, add the stops and fares, and send it in.</p>
+          <ol class="mini">
+            <li><b>Draw</b> the path. It snaps to real roads.</li>
+            <li><b>Add</b> stops, turning points, fare and trip times.</li>
+            <li><b>Submit.</b> A moderator reviews it before it goes live.</li>
+            <li><b>Ride.</b> Everyone can now find it, rate it, and track it.</li>
+          </ol>
+          <a class="btn primary big" href="app/#/suggest">✍️ Suggest a route</a>
+          <p class="fine light">Opens the web app in route-builder mode. Nothing is published until a moderator approves it.</p>
+        </div>
+        <div class="phone tilt reveal"><img src="img/6-builder.jpg" width="640" height="1333" alt="Route builder screen" loading="lazy" /></div>
+      </div>
+    </section>
+
+    <!-- PARTNERS -->
+    <section class="section">
+      <div class="wrap">
+        <div class="head reveal">
+          <span class="eyebrow">For drivers &amp; operators</span>
+          <h2>Fill your seats. Be found.</h2>
+        </div>
+        <div class="grid two-col">
+          <article class="card reveal"><span class="ico">🚐</span><h3>Drivers</h3><p>Share your trip with one tap and set your seat status: empty, filling or full. You choose when to share and can pause any time. Riders find you faster.</p></article>
+          <article class="card reveal"><span class="ico">🏢</span><h3>Cooperatives &amp; TODAs</h3><p>Register your organisation, add drivers and vehicles, assign routes and watch your fleet live from a dashboard. A moderator verifies you first.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD -->
+    <section id="download" class="section alt">
+      <div class="wrap">
+        <div class="head reveal">
+          <span class="eyebrow">Get the app</span>
+          <h2>Install BiyaheTrack</h2>
+        </div>
+        <div class="grid two-col">
+          <article class="card dl reveal">
+            <h3>📱 Android</h3>
+            <a class="btn primary big block" href="download/BiyaheTrack-demo.apk" download>Download the APK</a>
+            <ol class="mini dark">
+              <li>Tap the button. If Chrome says the file "might be harmful", choose <b>Download anyway</b>. It is a demo build, not from the Play Store.</li>
+              <li>Open the file. When asked, allow <b>Install unknown apps</b> for your browser or Files app.</li>
+              <li>Open BiyaheTrack and pick a destination.</li>
+            </ol>
+          </article>
+          <article class="card dl reveal">
+            <h3>💻 Web app</h3>
+            <a class="btn ghost-dark big block" href="app/">Open in your browser</a>
+            <p>No install needed. Works on phones and laptops. Moderator and operator tools get a wide desktop layout.</p>
+            <p class="muted"> iPhone: coming soon.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section">
+      <div class="wrap narrow">
+        <div class="head reveal"><span class="eyebrow">FAQ</span><h2>Good to know</h2></div>
+        <details class="reveal"><summary>Is the data real?</summary><p>Not yet. This is a prototype: routes follow real roads and places, but vehicles, fares, drivers and reviews are sample data so we can test the experience. Live data starts with a pilot on the Dasmariñas to Silang corridor.</p></details>
+        <details class="reveal"><summary>Does it track me?</summary><p>Commuters are not tracked. Only drivers who opt in share a vehicle's position, and they can pause sharing at any time.</p></details>
+        <details class="reveal"><summary>How are ratings calculated?</summary><p>Each rider can leave one 👍 or 👎 per route, with an optional comment. We show the share who liked it, and "Best rated" ranks trips by their weakest ride so one bad leg isn't hidden.</p></details>
+        <details class="reveal"><summary>How does traffic work?</summary><p>Roads are coloured with live traffic. Where live readings aren't available, vehicles move at typical speeds. Traffic lights and signs on the map are samples for now.</p></details>
+        <details class="reveal"><summary>Can I use it in Filipino?</summary><p>Yes. Tap <b>EN</b> in the app to switch to Filipino.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <div><a class="brand" href="#top"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 20l7.5-4 7.5 4z"/></svg></span>BiyaheTrack</a>
+        <p class="muted">A crowdsourced public transport guide, built toward live tracking.</p></div>
+      <div class="foot-links"><a href="#features">Features</a><a href="#how">How it works</a><a href="#suggest">Suggest a route</a><a href="app/">Web app</a></div>
+    </div>
+    <p class="wrap legal">Prototype with sample data. Routes, fares, vehicles and names are not real. Map data © Mapbox © OpenStreetMap contributors.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
