@@ -13,6 +13,8 @@ import type {
   Flag,
   LevelId,
   LngLat,
+  ModeratorUser,
+  Region,
   Operator,
   OperatorType,
   Place,
@@ -251,13 +253,26 @@ export async function listAudit(): Promise<AuditEntry[]> {
   return db().audit ?? []
 }
 
-export async function getModerationQueue(): Promise<ModerationQueue> {
+export async function getModerationQueue(regionId?: string): Promise<ModerationQueue> {
   await delay(120)
+  ensureRegions()
   const d = db()
+  const regions = d.regions!
+  const inRegion = (id: string | undefined) => !regionId || id === regionId
+  const routeRegion = (r: Route) => regionOfRoute(r, d.places, regions)
+  const opRegion = (o: Operator) => regionOfText(o.region, regions)
   return {
-    routes: d.routes.filter((r) => r.status === 'pending' || r.status === 'needs_info'),
-    operators: d.operators.filter((o) => o.status === 'pending'),
-    flags: d.flags,
+    routes: d.routes.filter((r) => (r.status === 'pending' || r.status === 'needs_info') && inRegion(routeRegion(r))),
+    operators: d.operators.filter((o) => o.status === 'pending' && inRegion(opRegion(o))),
+    flags: d.flags.filter((f) => {
+      if (!regionId) return true
+      if (f.targetType === 'route') {
+        const r = d.routes.find((x) => x.id === f.targetId)
+        return !!r && routeRegion(r) === regionId
+      }
+      const op = d.operators.find((o) => o.id === d.vehicles.find((v) => v.id === f.targetId)?.operatorId)
+      return !!op && opRegion(op) === regionId
+    }),
   }
 }
 
@@ -898,5 +913,132 @@ export async function addRecent(from: string, to: string): Promise<void> {
 
 export async function clearRecent(): Promise<void> {
   db().recent = []
+  commit()
+}
+
+// ---------- Regions and moderator assignment ----------
+const norm = (x: string) =>
+  x
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+
+function regionOfText(text: string, regions: Region[]): string | undefined {
+  const t = norm(text)
+  return regions.find((r) => r.cities.some((c) => t.includes(norm(c))))?.id
+}
+
+/** A route belongs to the region whose towns appear most often in its stop and route names. */
+function regionOfRoute(route: Route, places: Place[], regions: Region[]): string | undefined {
+  const names = [route.name, ...route.stops.map((s) => places.find((p) => p.id === s.placeId)?.name ?? '')].map(norm)
+  let best: { id: string; score: number } | undefined
+  for (const r of regions) {
+    const score = names.filter((n) => r.cities.some((c) => n.includes(norm(c)))).length
+    if (score > 0 && (!best || score > best.score)) best = { id: r.id, score }
+  }
+  return best?.id
+}
+
+function ensureRegions() {
+  const d = db()
+  if (d.regions) return
+  d.moderators = [
+    { id: 'mod-ana', name: 'Ana Reyes', email: 'ana.reyes@example.org' },
+    { id: 'mod-ben', name: 'Ben Santos', email: 'ben.santos@example.org' },
+    { id: 'mod-carla', name: 'Carla Dizon', email: 'carla.dizon@example.org' },
+  ]
+  d.regions = [
+    { id: 'rg-dasma', name: 'Dasmariñas and Silang', cities: ['Dasmariñas', 'Salawag', 'Burol', 'Silang'], moderatorIds: ['mod-ana', 'mod-ben'] },
+    { id: 'rg-gentri', name: 'General Trias and Carmona', cities: ['General Trias', 'Gen. Trias', 'Carmona', 'Governor'], moderatorIds: ['mod-carla'] },
+    { id: 'rg-trece', name: 'Trece Martires and Tagaytay', cities: ['Trece Martires', 'Tagaytay', 'Indang', 'Kawayan'], moderatorIds: [] },
+  ]
+  commit()
+}
+
+export interface RegionInfo extends Region {
+  moderators: ModeratorUser[]
+  published: number
+  pending: number
+  organizations: number
+}
+
+export interface RegionsData {
+  regions: RegionInfo[]
+  moderators: ModeratorUser[]
+  /** Routes and organizations that match no region. */
+  outside: number
+}
+
+export async function listRegions(): Promise<RegionsData> {
+  await delay(100)
+  ensureRegions()
+  const d = db()
+  const regions = d.regions!
+  const moderators = d.moderators!
+  const routeRegion = (r: Route) => regionOfRoute(r, d.places, regions)
+  const outside = d.routes.filter((r) => !routeRegion(r)).length + d.operators.filter((o) => !regionOfText(o.region, regions)).length
+  return {
+    moderators,
+    outside,
+    regions: regions.map((rg) => ({
+      ...rg,
+      moderators: rg.moderatorIds.map((id) => moderators.find((m) => m.id === id)).filter(Boolean) as ModeratorUser[],
+      published: d.routes.filter((r) => r.status === 'published' && routeRegion(r) === rg.id).length,
+      pending:
+        d.routes.filter((r) => (r.status === 'pending' || r.status === 'needs_info') && routeRegion(r) === rg.id).length +
+        d.operators.filter((o) => o.status === 'pending' && regionOfText(o.region, regions) === rg.id).length,
+      organizations: d.operators.filter((o) => regionOfText(o.region, regions) === rg.id).length,
+    })),
+  }
+}
+
+export async function listRegionOptions(): Promise<{ id: string; name: string }[]> {
+  await delay(40)
+  ensureRegions()
+  return db().regions!.map((r) => ({ id: r.id, name: r.name }))
+}
+
+export async function assignModerator(regionId: string, moderatorId: string): Promise<void> {
+  await delay(100)
+  ensureRegions()
+  const d = db()
+  const rg = d.regions!.find((r) => r.id === regionId)
+  const m = d.moderators!.find((x) => x.id === moderatorId)
+  if (!rg || !m || rg.moderatorIds.includes(moderatorId)) return
+  rg.moderatorIds = [...rg.moderatorIds, moderatorId]
+  audit('mod_assigned', `${m.name} → ${rg.name}`)
+  commit()
+}
+
+export async function unassignModerator(regionId: string, moderatorId: string): Promise<void> {
+  await delay(100)
+  ensureRegions()
+  const d = db()
+  const rg = d.regions!.find((r) => r.id === regionId)
+  const m = d.moderators!.find((x) => x.id === moderatorId)
+  if (!rg || !m) return
+  rg.moderatorIds = rg.moderatorIds.filter((x) => x !== moderatorId)
+  audit('mod_unassigned', `${m.name} ← ${rg.name}`)
+  commit()
+}
+
+export async function addRegion(name: string, cities: string[]): Promise<void> {
+  await delay(120)
+  ensureRegions()
+  const clean = cities.map((c) => c.trim()).filter(Boolean)
+  if (!name.trim() || clean.length === 0) return
+  db().regions!.push({ id: uid('rg'), name: name.trim(), cities: clean, moderatorIds: [] })
+  audit('region_added', name.trim())
+  commit()
+}
+
+export async function removeRegion(id: string): Promise<void> {
+  await delay(100)
+  ensureRegions()
+  const d = db()
+  const rg = d.regions!.find((r) => r.id === id)
+  if (!rg) return
+  d.regions = d.regions!.filter((r) => r.id !== id)
+  audit('region_removed', rg.name)
   commit()
 }

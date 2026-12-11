@@ -146,7 +146,18 @@ export interface Review {
   mine?: boolean
 }
 
-export type AuditAction = 'route_approved' | 'route_rejected' | 'route_info' | 'org_verified' | 'org_suspended' | 'review_removed' | 'flag_dismissed'
+export type AuditAction =
+  | 'route_approved'
+  | 'route_rejected'
+  | 'route_info'
+  | 'org_verified'
+  | 'org_suspended'
+  | 'review_removed'
+  | 'flag_dismissed'
+  | 'region_added'
+  | 'region_removed'
+  | 'mod_assigned'
+  | 'mod_unassigned'
 
 export interface AuditEntry {
   id: string
@@ -233,4 +244,18 @@ export interface TripSummary {
   stopsPassed: number
   stopsTotal: number
   seatMs: Record<SeatStatus, number>
+}
+
+export interface Region {
+  id: string
+  name: string
+  /** Towns and cities this region covers. Routes and organizations are matched to a region by these names. */
+  cities: string[]
+  moderatorIds: string[]
+}
+
+export interface ModeratorUser {
+  id: string
+  name: string
+  email: string
 }

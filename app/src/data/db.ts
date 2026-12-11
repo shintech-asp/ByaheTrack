@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { ActivityEntry, RecentSearch, SavedPlace, TripSummary, AuditEntry, Driver, Flag, Operator, Place, Report, Review, Route, StaffMember, Trip, Vehicle } from '../types'
+import type { ActivityEntry, ModeratorUser, Region, RecentSearch, SavedPlace, TripSummary, AuditEntry, Driver, Flag, Operator, Place, Report, Review, Route, StaffMember, Trip, Vehicle } from '../types'
 import { nearestFraction } from '../lib/geo'
 import { seedReviews } from './reviews'
 import { AUTO_TRIP_VEHICLES, places as seedPlaces, seedDrivers, seedOperators, seedReports, seedRoutes, seedVehicles } from './seed'
@@ -21,6 +21,8 @@ interface Persisted {
   audit?: AuditEntry[]
   staff?: StaffMember[]
   saved?: SavedPlace[]
+  regions?: Region[]
+  moderators?: ModeratorUser[]
   recent?: RecentSearch[]
   tripSummaries?: TripSummary[]
   activity?: ActivityEntry[]

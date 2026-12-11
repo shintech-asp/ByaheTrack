@@ -2650,3 +2650,53 @@ details.csv[open] > summary {
   opacity: 1;
   color: var(--muted);
 }
+
+/* ---- Regions ---- */
+.region-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 1024px) {
+  .region-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.region-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.region-card h2 {
+  margin: 0;
+}
+.mod-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mod-chips .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chip-x {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 50%;
+}
+.chip-x:hover {
+  background: var(--surface-2);
+  color: var(--danger);
+}
+.grow {
+  flex: 1;
+}
+.region-filter {
+  max-width: 360px;
+}

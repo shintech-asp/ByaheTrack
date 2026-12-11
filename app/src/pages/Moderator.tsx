@@ -3,13 +3,14 @@ import * as api from '../api'
 import { useAsync } from '../api/useAsync'
 import Icon, { type IconName } from '../components/Icon'
 import MapView, { type MapLine } from '../components/MapView'
+import RegionsPanel from '../components/RegionsPanel'
 import { Card, EmptyState, ErrorState, KIND_COLOR, KIND_GLYPH, KindBadge, Loading, PageHead, RouteStatusChip, kindLabel } from '../components/ui'
 import type { Key } from '../i18n/dict'
 import { overlapShare, pathLength } from '../lib/geo'
 import { useSession, useT } from '../session'
 import type { AuditAction, Review, Route, VehicleKind } from '../types'
 
-type Tab = 'queue' | 'coverage' | 'reviews' | 'flags' | 'audit'
+type Tab = 'queue' | 'coverage' | 'regions' | 'reviews' | 'flags' | 'audit'
 
 const AUDIT_KEY: Record<AuditAction, Key> = {
   route_approved: 'audit_route_approved',
@@ -19,6 +20,10 @@ const AUDIT_KEY: Record<AuditAction, Key> = {
   org_suspended: 'audit_org_suspended',
   review_removed: 'audit_review_removed',
   flag_dismissed: 'audit_flag_dismissed',
+  region_added: 'audit_region_added',
+  region_removed: 'audit_region_removed',
+  mod_assigned: 'audit_mod_assigned',
+  mod_unassigned: 'audit_mod_unassigned',
 }
 
 /** The published route of the same vehicle type that the proposed path follows most closely. */
@@ -191,7 +196,9 @@ function AuditLog({ lang }: { lang: string }) {
 export default function Moderator() {
   const t = useT()
   const [tab, setTab] = useState<Tab>('queue')
-  const queue = useAsync(() => api.getModerationQueue(), [])
+  const [regionId, setRegionId] = useState('')
+  const regionOpts = useAsync(() => api.listRegionOptions(), [])
+  const queue = useAsync(() => api.getModerationQueue(regionId || undefined), [regionId])
   const routes = useAsync(() => api.listRoutes(), [])
   const [routeId, setRouteId] = useState('')
   const [busy, setBusy] = useState(false)
@@ -235,6 +242,7 @@ export default function Moderator() {
   const tabs: { id: Tab; label: string }[] = [
     { id: 'queue', label: t('modQueueTab') },
     { id: 'coverage', label: t('modCoverageTab') },
+    { id: 'regions', label: t('modRegionsTab') },
     { id: 'reviews', label: t('modReviewsTab') },
     { id: 'flags', label: t('modFlagsTab') },
     { id: 'audit', label: t('modAuditTab') },
@@ -255,6 +263,19 @@ export default function Moderator() {
         ))}
       </div>
 
+      {(tab === 'queue' || tab === 'flags') && regionOpts.data && (
+        <label className="field region-filter">
+          <span>{t('regionFilter')}</span>
+          <select value={regionId} onChange={(e) => setRegionId(e.target.value)}>
+            <option value="">{t('regionAll')}</option>
+            {regionOpts.data.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {failed && (
         <p className="warn" role="alert">
           {t('modActionFailed')}
@@ -320,6 +341,7 @@ export default function Moderator() {
       )}
 
       {tab === 'coverage' && <Coverage />}
+      {tab === 'regions' && <RegionsPanel />}
 
       {tab === 'reviews' && (
         <Card>
